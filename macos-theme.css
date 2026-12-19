@@ -1,0 +1,400 @@
+/* =====================================================================
+   Тема «macOS» для сторінки розкладу.
+   Підключена ОСТАННЬОЮ (в кінці <body>), тому перекриває базові стилі.
+   Щоб повернути старий вигляд — прибрати рядок
+   <link rel="stylesheet" href="macos-theme.css"> з index.html.
+   Структура сторінки й логіка не змінюються — лише вигляд.
+   ===================================================================== */
+
+:root{
+  --mac-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mac-accent:#007AFF;
+  --mac-accent-hover:#0A6FE8;
+  --mac-ring:0 0 0 3.5px rgba(0,122,255,.38);
+  --mac-hair:rgba(0,0,0,.10);
+  --mac-hair-strong:rgba(0,0,0,.16);
+  --mac-window:rgba(255,255,255,.82);
+  --mac-toolbar:rgba(246,246,248,.80);
+  --mac-sidebar:#F5F5F7;
+  --mac-shadow-sm:0 .5px 1.5px rgba(0,0,0,.12);
+  --mac-shadow-card:0 1px 2px rgba(0,0,0,.05), 0 1px 6px rgba(0,0,0,.04);
+  --mac-shadow-win:0 24px 70px rgba(0,0,0,.28), 0 0 0 .5px rgba(0,0,0,.18);
+
+  /* базові змінні сайту → системні кольори macOS */
+  --bg:#F5F5F7; --paper:#FFFFFF; --ink:#1D1D1F; --ink-soft:#6E6E73;
+  --line:rgba(0,0,0,.13); --line-soft:rgba(0,0,0,.07);
+  --inv:#C93400;  --inv-fill:#FFEBD6;  --inv-fill-soft:#FFF6EC;
+  --lead:#0064D1; --lead-fill:#DCEBFF; --lead-fill-soft:#F0F6FF;
+  --creat:#248A3D;--creat-fill:#DDF5E3;--creat-fill-soft:#F0FAF2;
+  --grow:#8944AB; --grow-fill:#F1E3FA; --grow-fill-soft:#F9F2FD;
+  --t5:#D30F45;   --t5-fill:#FFE0E7;   --t5-fill-soft:#FFF1F4;
+  --t6:#0E7C86;   --t6-fill:#D7F2F4;   --t6-fill-soft:#EEF9FA;
+  --t7:#8D6E3F;   --t7-fill:#F3EADB;   --t7-fill-soft:#FAF6EE;
+  --t8:#636366;   --t8-fill:#E9E9EE;   --t8-fill-soft:#F4F4F7;
+  --warn:#D70015; --warn-fill:#FFE5E3;
+}
+
+/* ---------- шрифт і фон («шпалери») ---------- */
+body, body *{ font-family:var(--mac-font) !important; }
+.export-box textarea{ font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace !important; }
+body{
+  color:var(--ink); font-size:13px; letter-spacing:-.003em;
+  background:
+    radial-gradient(1200px 700px at 8% -10%, #9EC9FF 0%, rgba(158,201,255,0) 60%),
+    radial-gradient(900px 600px at 100% 0%, #D7C6FF 0%, rgba(215,198,255,0) 60%),
+    radial-gradient(1000px 700px at 60% 110%, #FFC8DD 0%, rgba(255,200,221,0) 60%),
+    linear-gradient(160deg, #BFD8FF 0%, #E4DAFF 50%, #FFE1EC 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+}
+h1,h2,h3,.display{ font-weight:600; letter-spacing:-.015em; }
+::selection{ background:rgba(0,122,255,.22); }
+input, select, textarea, button{ accent-color:var(--mac-accent); }
+
+/* тонкі смуги прокрутки як у macOS */
+*{ scrollbar-width:thin; scrollbar-color:rgba(0,0,0,.28) transparent; }
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-thumb{ background:rgba(0,0,0,.25); border-radius:10px; border:3px solid transparent; background-clip:content-box; }
+::-webkit-scrollbar-thumb:hover{ background-color:rgba(0,0,0,.4); }
+::-webkit-scrollbar-track{ background:transparent; }
+
+/* ---------- «вікно» застосунку ---------- */
+.wrap{
+  margin:22px auto 28px; width:calc(100% - 44px); max-width:1800px;
+  min-height:calc(100vh - 50px);
+  padding:0 26px 40px;
+  background:var(--mac-window);
+  -webkit-backdrop-filter:blur(40px) saturate(180%); backdrop-filter:blur(40px) saturate(180%);
+  border-radius:12px; box-shadow:var(--mac-shadow-win);
+}
+
+/* заголовок вікна = панель інструментів з «світлофором» */
+header.top{
+  position:sticky; top:0; z-index:60;
+  margin:0 -26px 18px; padding:12px 22px 12px 96px;
+  align-items:center; gap:10px 24px;
+  background:var(--mac-toolbar);
+  -webkit-backdrop-filter:blur(30px) saturate(180%); backdrop-filter:blur(30px) saturate(180%);
+  border-bottom:.5px solid var(--mac-hair-strong);
+  border-radius:12px 12px 0 0;
+}
+header.top::before{
+  content:""; position:absolute; left:20px; top:19px;
+  width:12px; height:12px; border-radius:50%;
+  background:#FF5F57; box-shadow:0 0 0 .5px rgba(0,0,0,.18) inset, 20px 0 0 #FEBC2E, 40px 0 0 #28C840;
+}
+header.top h1{ font-size:15px; font-weight:700; margin:0 0 2px; color:var(--ink); }
+header.top p{ font-size:12px; color:var(--ink-soft); line-height:1.45; max-width:640px; }
+
+/* вкладки = сегментований перемикач */
+.tabs, .crm-nav, .db-subnav{
+  display:inline-flex; gap:0; padding:2px;
+  background:rgba(118,118,128,.12); border:none; border-radius:8px;
+}
+.tabs button, .crm-nav button, .db-subnav button{
+  font-size:12.5px; font-weight:500; color:var(--ink);
+  background:transparent; border:none; border-radius:6px;
+  padding:5px 14px; min-height:0; margin:0;
+  transition:background .15s, box-shadow .15s;
+}
+.tabs button:not(.active):hover, .crm-nav button:not(.active):hover, .db-subnav button:not(.active):hover{ background:rgba(0,0,0,.05); color:var(--ink); }
+.tabs button.active, .crm-nav button.active, .db-subnav button.active{
+  background:#fff; color:var(--ink); border:none;
+  box-shadow:0 1px 2px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.06);
+}
+.db-subnav{ margin:0 0 16px; }
+
+/* ---------- кнопки ---------- */
+.btn, .crm-btn, .gchip, .jtab .jb .jt-btn{
+  font-size:13px; font-weight:500; color:var(--ink);
+  background:#fff; border:.5px solid var(--mac-hair-strong); border-radius:6px;
+  box-shadow:var(--mac-shadow-sm);
+  padding:5px 12px; min-height:28px; line-height:1.3;
+  transition:filter .12s, background .12s, box-shadow .12s;
+}
+.btn:hover, .crm-btn:hover{ border-color:var(--mac-hair-strong); background:#FAFAFA; }
+.btn:active, .crm-btn:active{ background:#EDEDED; }
+.btn:focus-visible, .crm-btn:focus-visible, .tabs button:focus-visible{ outline:none; box-shadow:var(--mac-ring); }
+.btn.primary, .crm-btn.primary, #editModeBtn.primary{
+  background:linear-gradient(180deg,#2C8EFF 0%,#0A79FF 100%); color:#fff;
+  border-color:rgba(0,90,200,.55); box-shadow:0 .5px 1.5px rgba(0,60,140,.35);
+}
+.btn.primary:hover, .crm-btn.primary:hover, #editModeBtn.primary:hover{ background:linear-gradient(180deg,#1F86FF 0%,#006FEE 100%); border-color:rgba(0,90,200,.6); }
+.btn.primary:active, .crm-btn.primary:active{ filter:brightness(.92); }
+.crm-btn.danger{ color:var(--warn); border-color:var(--mac-hair-strong); }
+.crm-btn.small{ font-size:12px; padding:3px 10px; min-height:24px; }
+.crm-btn:disabled, .btn:disabled{ opacity:.45; }
+.icon-btn{ border-radius:5px; }
+.icon-btn:hover{ background:rgba(0,0,0,.06); }
+.linkbtn .nm{ color:var(--ink); }
+.linkbtn:hover .nm{ color:var(--mac-accent); }
+
+.toolbar{ gap:8px; margin-bottom:14px; }
+
+/* ---------- поля вводу ---------- */
+.crm-scope input[type=text], .crm-scope input[type=email], .crm-scope input[type=password],
+.crm-scope input[type=date], .crm-scope input[type=tel], .crm-scope input[type=number], .crm-scope select, .crm-scope textarea,
+.modal input[type=text], .modal input[type=tel], .modal input[type=date], .modal input[type=time], .modal input[type=number], .modal select, .modal textarea,
+.db-add input, .count-input, .teacher-input, .cmp-add .cmp-in, .evtab .ev-amt-in, .lock-box input{
+  font-size:13px; color:var(--ink); background:#fff;
+  border:.5px solid var(--mac-hair-strong); border-radius:6px;
+  box-shadow:inset 0 .5px 1px rgba(0,0,0,.06);
+  padding:6px 9px; transition:box-shadow .15s, border-color .15s;
+}
+.crm-scope input:focus, .crm-scope select:focus, .crm-scope textarea:focus,
+.modal input:focus, .modal select:focus, .modal textarea:focus,
+.db-add input:focus, .count-input:focus, .teacher-input:focus, .cmp-add .cmp-in:focus, .evtab .ev-amt-in:focus,
+.traj-name-input:focus, .subj-name-input:focus{
+  outline:none; border-color:rgba(0,122,255,.7); box-shadow:var(--mac-ring);
+}
+.crm-field > span, .modal label span{ font-size:12px; font-weight:500; color:var(--ink-soft); }
+
+/* ---------- картки й блоки ---------- */
+.crm-card, .db-card, .traj-card, .kid-card, .storage-box, .inc-card, .group-card, .note, .att-info{
+  background:#fff; border:.5px solid var(--mac-hair); border-radius:10px; box-shadow:var(--mac-shadow-card);
+}
+.group-card{ background:var(--mac-sidebar); box-shadow:none; }
+.note{ border-style:solid; background:rgba(255,255,255,.6); }
+.kid-card:hover{ box-shadow:0 2px 10px rgba(0,0,0,.08); border-color:var(--mac-hair-strong); }
+.db-card h2, .traj-card h2{ font-size:15px; }
+
+/* банери */
+.banner{ border-radius:10px; border:.5px solid rgba(215,0,21,.25); }
+.banner-ok{ border-radius:10px; border:.5px solid rgba(36,138,61,.25); }
+
+/* ---------- розклад тижня ---------- */
+table.grid th{ font-size:12.5px; font-weight:600; color:var(--ink); }
+.cell{ border:.5px solid var(--mac-hair); border-radius:8px; box-shadow:none; background:rgba(255,255,255,.9); }
+.cell.over{ border-color:var(--mac-accent); background:#EEF5FF; box-shadow:var(--mac-ring); }
+.cell.empty{ border:1px dashed rgba(0,0,0,.18); background:transparent; }
+.chip{ border-radius:7px; border:.5px solid var(--mac-hair); border-left-width:3px; box-shadow:0 .5px 1px rgba(0,0,0,.06); }
+.ghost{ box-shadow:0 14px 34px rgba(0,0,0,.22); border-radius:8px; }
+.step{ border:.5px solid var(--mac-hair); border-radius:7px; }
+
+/* ---------- плашки-статуси ---------- */
+.pill{ font-size:11.5px; font-weight:600; padding:2px 9px; border-radius:999px; }
+
+/* ---------- модальні вікна (аркуш macOS) ---------- */
+.modal-backdrop{ background:rgba(0,0,0,.18); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
+.modal{
+  background:rgba(250,250,252,.94);
+  -webkit-backdrop-filter:blur(40px) saturate(180%); backdrop-filter:blur(40px) saturate(180%);
+  border:.5px solid rgba(0,0,0,.22); border-radius:12px;
+  box-shadow:0 30px 90px rgba(0,0,0,.32), 0 0 0 .5px rgba(255,255,255,.5) inset;
+  animation:macSheet .18s ease-out;
+}
+@keyframes macSheet{ from{ transform:translateY(-8px) scale(.985); opacity:0; } to{ transform:none; opacity:1; } }
+.modal h3{ font-size:15px; font-weight:700; }
+.m-sec{ font-size:12px !important; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); }
+.m-close{ border-radius:50%; }
+
+/* сповіщення — як Notification Center (праворуч угорі) */
+.crm-toast{
+  left:auto; right:18px; top:18px; bottom:auto; transform:none;
+  background:rgba(250,250,252,.88); color:var(--ink);
+  -webkit-backdrop-filter:blur(30px) saturate(180%); backdrop-filter:blur(30px) saturate(180%);
+  border:.5px solid rgba(0,0,0,.15); border-radius:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.18); padding:11px 16px; font-weight:500;
+}
+.crm-toast.err{ background:rgba(255,236,234,.94); color:var(--warn); }
+
+/* ---------- екран входу (як вхід у macOS) ---------- */
+.lock-screen{
+  background:
+    radial-gradient(1200px 700px at 8% -10%, #9EC9FF 0%, rgba(158,201,255,0) 60%),
+    radial-gradient(900px 600px at 100% 0%, #D7C6FF 0%, rgba(215,198,255,0) 60%),
+    radial-gradient(1000px 700px at 60% 110%, #FFC8DD 0%, rgba(255,200,221,0) 60%),
+    linear-gradient(160deg, #BFD8FF 0%, #E4DAFF 50%, #FFE1EC 100%);
+}
+.lock-box{
+  background:rgba(255,255,255,.45);
+  -webkit-backdrop-filter:blur(40px) saturate(180%); backdrop-filter:blur(40px) saturate(180%);
+  border:.5px solid rgba(255,255,255,.7); border-radius:18px;
+  box-shadow:0 20px 60px rgba(40,40,90,.18);
+}
+.lock-emoji{
+  width:76px; height:76px; margin:0 auto 12px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:34px;
+  background:rgba(255,255,255,.7); box-shadow:0 4px 14px rgba(0,0,0,.1);
+}
+.lock-box h2{ font-size:17px; }
+.lock-box input{ border-radius:999px; text-align:center; background:rgba(255,255,255,.75); padding:9px 14px; }
+.lock-box .btn{ border-radius:999px; }
+
+/* ---------- «Відвідуваність» ---------- */
+.gchip{ display:inline-flex; }
+.gchip, .gchip.lesson{ background:#fff; color:var(--ink); border:.5px solid var(--mac-hair-strong); border-radius:8px; min-height:0; }
+.gchip:hover{ filter:none; background:#FAFAFA; }
+.gchip.sel{ background:var(--mac-accent); color:#fff; border-color:rgba(0,90,200,.55); box-shadow:0 1px 3px rgba(0,80,200,.3); }
+.att-table{ border-radius:10px; }
+.att-row{ border-color:var(--mac-hair); }
+.rchip{ border-radius:999px; }
+.avatar{ font-weight:600; font-size:12.5px; }
+
+/* ---------- «База даних» → журнал ---------- */
+.jt{ font-size:17px; font-weight:700; border-bottom-width:2px; }
+.j-month b{ font-size:15px; }
+.j-scroll{ border:.5px solid var(--mac-hair-strong); border-radius:10px; box-shadow:var(--mac-shadow-card); }
+.jtab th, .jtab td{ border-color:rgba(0,0,0,.07); }
+.jtab thead th, .jtab thead .jk, .jtab tfoot .jk, .jtab tfoot td{ background:#F5F5F7; color:var(--ink-soft); }
+.jtab .jk{ border-right:1px solid rgba(0,0,0,.12); }
+.jtab thead th.today{ background:#E3EEFF; color:var(--mac-accent); }
+.jtab .today{ border-left-color:var(--mac-accent); border-right-color:var(--mac-accent); }
+.jc input{ accent-color:#28A745; }
+.j-inc{ border-radius:999px; font-weight:600; }
+.j-legend{ color:var(--ink-soft); }
+.j-legend i{ border-color:rgba(0,0,0,.12); border-radius:4px; }
+.inc-dir{ border-radius:8px; border:.5px solid var(--mac-hair); background:var(--mac-sidebar); }
+.inc-total b{ font-weight:700; color:var(--ink); }
+.ev-card{ border:.5px solid rgba(219,39,119,.22); border-radius:10px; box-shadow:var(--mac-shadow-card); }
+.jtab .jb .jt-btn{ font-size:11px; padding:1px 7px; min-height:0; }
+.jtab .jb .jt-btn.del{ color:var(--warn); }
+.jtab .jb button:not(.jt-btn){ box-shadow:none; }
+
+/* ---------- вузькі екрани: вікно на всю ширину ---------- */
+@media (max-width: 820px){
+  .wrap{ margin:0; width:100%; border-radius:0; padding:0 12px 50px; min-height:100vh; }
+  header.top{ margin:0 -12px 14px; padding:10px 12px; border-radius:0; }
+  header.top::before{ display:none; }
+  .crm-toast{ left:12px; right:12px; top:12px; }
+}
+
+/* ---------- перемикач теми ---------- */
+.top-right{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.theme-btn{ white-space:nowrap; }
+.mode-btn.active{ background:var(--mac-accent); border-color:var(--mac-accent); color:#fff; }
+
+/* =====================================================================
+   ТЕМНА ТЕМА  (html[data-theme="dark"] — ставить theme.js)
+   ===================================================================== */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --mac-accent:#0A84FF;
+  --mac-ring:0 0 0 3.5px rgba(10,132,255,.5);
+  --mac-hair:rgba(255,255,255,.09);
+  --mac-hair-strong:rgba(255,255,255,.16);
+  --mac-window:rgba(30,30,32,.82);
+  --mac-toolbar:rgba(44,44,46,.80);
+  --mac-sidebar:#1F1F21;
+  --mac-shadow-sm:0 .5px 1px rgba(0,0,0,.4);
+  --mac-shadow-card:0 1px 3px rgba(0,0,0,.35);
+  --mac-shadow-win:0 24px 80px rgba(0,0,0,.65), 0 0 0 .5px rgba(255,255,255,.14);
+
+  --bg:#1C1C1E; --paper:#262628; --ink:#F5F5F7; --ink-soft:#98989D;
+  --line:rgba(255,255,255,.14); --line-soft:rgba(255,255,255,.08);
+  --inv:#FF9F0A;  --inv-fill:rgba(255,159,10,.24);  --inv-fill-soft:rgba(255,159,10,.10);
+  --lead:#409CFF; --lead-fill:rgba(10,132,255,.26); --lead-fill-soft:rgba(10,132,255,.11);
+  --creat:#30D158;--creat-fill:rgba(48,209,88,.22); --creat-fill-soft:rgba(48,209,88,.09);
+  --grow:#BF5AF2; --grow-fill:rgba(191,90,242,.24); --grow-fill-soft:rgba(191,90,242,.10);
+  --t5:#FF375F;   --t5-fill:rgba(255,55,95,.24);    --t5-fill-soft:rgba(255,55,95,.10);
+  --t6:#40C8E0;   --t6-fill:rgba(64,200,224,.22);   --t6-fill-soft:rgba(64,200,224,.09);
+  --t7:#D4AC6E;   --t7-fill:rgba(212,172,110,.22);  --t7-fill-soft:rgba(212,172,110,.09);
+  --t8:#AEAEB2;   --t8-fill:rgba(174,174,178,.20);  --t8-fill-soft:rgba(174,174,178,.08);
+  --warn:#FF453A; --warn-fill:rgba(255,69,58,.18); --warn-fill-soft:rgba(255,69,58,.09);
+}
+html[data-theme="dark"] body, html[data-theme="dark"] .lock-screen{
+  background:
+    radial-gradient(1200px 700px at 8% -10%, #1D3A6E 0%, rgba(29,58,110,0) 60%),
+    radial-gradient(900px 600px at 100% 0%, #3B2565 0%, rgba(59,37,101,0) 60%),
+    radial-gradient(1000px 700px at 60% 110%, #5A1F45 0%, rgba(90,31,69,0) 60%),
+    linear-gradient(160deg, #0F1730 0%, #1A1233 50%, #2A1027 100%);
+  background-attachment:fixed;
+}
+html[data-theme="dark"] ::selection{ background:rgba(10,132,255,.4); }
+html[data-theme="dark"] *{ scrollbar-color:rgba(255,255,255,.28) transparent; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb{ background-color:rgba(255,255,255,.25); }
+html[data-theme="dark"] header.top{ border-bottom-color:rgba(0,0,0,.6); }
+
+/* перемикачі */
+html[data-theme="dark"] .tabs, html[data-theme="dark"] .crm-nav, html[data-theme="dark"] .db-subnav{ background:rgba(118,118,128,.24); }
+html[data-theme="dark"] .tabs button.active, html[data-theme="dark"] .crm-nav button.active, html[data-theme="dark"] .db-subnav button.active{ background:#636366; color:#fff; box-shadow:0 1px 2px rgba(0,0,0,.4); }
+html[data-theme="dark"] .tabs button:not(.active):hover, html[data-theme="dark"] .crm-nav button:not(.active):hover, html[data-theme="dark"] .db-subnav button:not(.active):hover{ background:rgba(255,255,255,.06); }
+
+/* кнопки */
+html[data-theme="dark"] .btn, html[data-theme="dark"] .crm-btn, html[data-theme="dark"] .gchip, html[data-theme="dark"] .gchip.lesson, html[data-theme="dark"] .jtab .jb .jt-btn{
+  background:#3A3A3C; color:var(--ink); border-color:rgba(255,255,255,.10); box-shadow:0 .5px 1px rgba(0,0,0,.5), inset 0 .5px 0 rgba(255,255,255,.08);
+}
+html[data-theme="dark"] .btn:hover, html[data-theme="dark"] .crm-btn:hover, html[data-theme="dark"] .gchip:hover{ background:#444446; }
+html[data-theme="dark"] .btn:active, html[data-theme="dark"] .crm-btn:active{ background:#505052; }
+html[data-theme="dark"] .btn.primary, html[data-theme="dark"] .crm-btn.primary, html[data-theme="dark"] #editModeBtn.primary, html[data-theme="dark"] .gchip.sel{
+  background:linear-gradient(180deg,#2F92FF 0%,#0A7DFF 100%); color:#fff; border-color:rgba(0,0,0,.3);
+}
+html[data-theme="dark"] .jtab .jb .jt-btn.del, html[data-theme="dark"] .crm-btn.danger{ color:#FF6961; }
+html[data-theme="dark"] .icon-btn:hover{ background:rgba(255,255,255,.08); }
+
+/* поля */
+html[data-theme="dark"] .crm-scope input[type=text], html[data-theme="dark"] .crm-scope input[type=email], html[data-theme="dark"] .crm-scope input[type=password],
+html[data-theme="dark"] .crm-scope input[type=date], html[data-theme="dark"] .crm-scope input[type=tel], html[data-theme="dark"] .crm-scope input[type=number],
+html[data-theme="dark"] .crm-scope select, html[data-theme="dark"] .crm-scope textarea,
+html[data-theme="dark"] .modal input[type=text], html[data-theme="dark"] .modal input[type=tel], html[data-theme="dark"] .modal input[type=date],
+html[data-theme="dark"] .modal input[type=time], html[data-theme="dark"] .modal input[type=number], html[data-theme="dark"] .modal select, html[data-theme="dark"] .modal textarea,
+html[data-theme="dark"] .db-add input, html[data-theme="dark"] .count-input, html[data-theme="dark"] .teacher-input, html[data-theme="dark"] .cmp-add .cmp-in,
+html[data-theme="dark"] .evtab .ev-amt-in, html[data-theme="dark"] .export-box textarea{
+  background:#1E1E20; color:var(--ink); border-color:rgba(255,255,255,.14); box-shadow:inset 0 .5px 1px rgba(0,0,0,.4);
+}
+html[data-theme="dark"] .traj-name-input:hover, html[data-theme="dark"] .subj-name-input:hover{ background:rgba(255,255,255,.05); }
+
+/* картки */
+html[data-theme="dark"] .crm-card, html[data-theme="dark"] .db-card, html[data-theme="dark"] .traj-card, html[data-theme="dark"] .kid-card,
+html[data-theme="dark"] .storage-box, html[data-theme="dark"] .inc-card, html[data-theme="dark"] .att-info{ background:var(--paper); border-color:var(--mac-hair); }
+html[data-theme="dark"] .group-card{ background:var(--mac-sidebar); }
+html[data-theme="dark"] .note{ background:rgba(255,255,255,.04); }
+html[data-theme="dark"] .banner, html[data-theme="dark"] .crm-err, html[data-theme="dark"] .view-conflicts{ border-color:rgba(255,69,58,.35); color:#FF6961; }
+html[data-theme="dark"] .banner-ok{ border-color:rgba(48,209,88,.3); }
+html[data-theme="dark"] .att-extra{ border-color:rgba(255,69,58,.25); }
+html[data-theme="dark"] .att-extra.late{ border-color:rgba(255,159,10,.3); }
+html[data-theme="dark"] .hid-warn{ background:rgba(255,214,10,.14); border-color:rgba(255,214,10,.35); color:var(--ink); }
+html[data-theme="dark"] .c-st.g{ color:#30D158; } html[data-theme="dark"] .c-st.r{ color:#FF6961; } html[data-theme="dark"] .c-st.y{ color:#FFD60A; }
+
+/* розклад */
+html[data-theme="dark"] .cell{ background:rgba(255,255,255,.04); border-color:var(--mac-hair); }
+html[data-theme="dark"] .cell.over{ background:rgba(10,132,255,.18); }
+html[data-theme="dark"] .cell.empty{ border-color:rgba(255,255,255,.2); background:transparent; }
+html[data-theme="dark"] .cell.empty:hover, html[data-theme="dark"] .cell.empty .cell-add:hover{ background:rgba(255,255,255,.06); }
+html[data-theme="dark"] .chip{ border-color:var(--mac-hair); box-shadow:none; }
+html[data-theme="dark"] .arrow{ color:#636366; }
+
+/* діалоги й сповіщення */
+html[data-theme="dark"] .modal-backdrop{ background:rgba(0,0,0,.4); }
+html[data-theme="dark"] .modal{ background:rgba(40,40,42,.94); border-color:rgba(255,255,255,.14); box-shadow:0 30px 90px rgba(0,0,0,.7); }
+html[data-theme="dark"] .crm-toast{ background:rgba(50,50,52,.9); color:var(--ink); border-color:rgba(255,255,255,.12); }
+html[data-theme="dark"] .crm-toast.err{ background:rgba(90,24,24,.94); color:#FF8A80; }
+
+/* вхід */
+html[data-theme="dark"] .lock-box{ background:rgba(30,30,34,.5); border-color:rgba(255,255,255,.14); box-shadow:0 20px 60px rgba(0,0,0,.5); }
+html[data-theme="dark"] .lock-emoji{ background:rgba(255,255,255,.12); }
+html[data-theme="dark"] .lock-box input{ background:rgba(0,0,0,.3); color:var(--ink); border-color:rgba(255,255,255,.16); }
+
+/* журнал */
+html[data-theme="dark"] .j-scroll{ background:#1F1F21; border-color:var(--mac-hair-strong); }
+html[data-theme="dark"] .jtab th, html[data-theme="dark"] .jtab td{ border-color:rgba(255,255,255,.07); }
+html[data-theme="dark"] .jtab .jk{ background:#242426; border-right-color:rgba(255,255,255,.14); }
+html[data-theme="dark"] .jtab thead th, html[data-theme="dark"] .jtab thead .jk, html[data-theme="dark"] .jtab tfoot .jk, html[data-theme="dark"] .jtab tfoot td{ background:#2C2C2E; color:var(--ink-soft); }
+html[data-theme="dark"] .jtab thead th small, html[data-theme="dark"] .jtab .jk .jnum, html[data-theme="dark"] .j-empty, html[data-theme="dark"] .jpay td.pn{ color:#8E8E93; }
+html[data-theme="dark"] .jtab thead th.today{ background:rgba(10,132,255,.3); color:#64D2FF; }
+html[data-theme="dark"] .jtab tr.jsep td, html[data-theme="dark"] .jtab tr.jsep td.jk{ background:#2A2950; color:#A5A3FF; border-top-color:rgba(94,92,230,.6); }
+html[data-theme="dark"] .jtab tr.jsep.drop td, html[data-theme="dark"] .jtab tr.jsep.drop td.jk{ background:#3A3214; color:#FFD60A; border-top-color:rgba(255,214,10,.45); }
+html[data-theme="dark"] .jtab tr.jtrial td.jk, html[data-theme="dark"] .jtab tr.jdrop td.jk{ background:#242426; }
+html[data-theme="dark"] .jpay tbody tr:nth-child(even) td{ background:rgba(255,255,255,.03); }
+html[data-theme="dark"] .jpay td.pnote, html[data-theme="dark"] .jpay td.pby{ color:var(--ink-soft); }
+html[data-theme="dark"] .pill.drop{ background:rgba(255,214,10,.2); color:#FFD60A; }
+html[data-theme="dark"] .j-inc{ background:rgba(48,209,88,.14); color:#30D158; border-color:rgba(48,209,88,.35); }
+html[data-theme="dark"] .inc-dir{ background:var(--mac-sidebar); }
+html[data-theme="dark"] .inc-total span:first-child{ color:var(--ink-soft); }
+html[data-theme="dark"] .ev-card{ background:rgba(255,55,95,.05); border-color:rgba(255,55,95,.25); }
+html[data-theme="dark"] .jt[style*="#334155"]{ border-color:#636366 !important; }
+html[data-theme="dark"] .jc input{ accent-color:#30D158; }
+/* кольори стану абонемента — ті самі значення, приглушені під темний фон (і в легенді теж) */
+html[data-theme="dark"] .jc.paid,      html[data-theme="dark"] .j-legend i[style*="#dcfce7"]{ background:rgba(48,209,88,.22) !important; }
+html[data-theme="dark"] .jc.last,      html[data-theme="dark"] .j-legend i[style*="#fdba74"]{ background:rgba(255,159,10,.55) !important; }
+html[data-theme="dark"] .jc.debt,      html[data-theme="dark"] .j-legend i[style*="#fca5a5"]{ background:rgba(255,69,58,.45) !important; }
+html[data-theme="dark"] .jc.plan,      html[data-theme="dark"] .j-legend i[style*="#f0fdf4"]{ background:rgba(48,209,88,.09) !important; }
+html[data-theme="dark"] .jc.plan-last, html[data-theme="dark"] .j-legend i[style*="#ffedd5"]{ background:rgba(255,159,10,.16) !important; box-shadow:inset 0 0 0 2px #FF9F0A !important; }
+html[data-theme="dark"] .jc.over,      html[data-theme="dark"] .j-legend i[style*="#fee2e2"]{ background:rgba(255,69,58,.14) !important; box-shadow:inset 0 0 0 2px #FF453A !important; }
+html[data-theme="dark"] .jc.trial,     html[data-theme="dark"] .j-legend i[style*="#e0e7ff"]{ background:rgba(94,92,230,.32) !important; }
+html[data-theme="dark"] .jc.drop{ background:rgba(255,214,10,.16); }
+html[data-theme="dark"] .jc.drop-paid, html[data-theme="dark"] .j-legend i[style*="#bbf7d0"]{ background:rgba(48,209,88,.36) !important; }
+html[data-theme="dark"] .jc.drop-unpaid, html[data-theme="dark"] .j-legend i[style*="#fef9c3"]{ background:rgba(255,214,10,.16) !important; box-shadow:inset 0 0 0 2px #FF453A !important; }
+html[data-theme="dark"] .jc.none{ background:rgba(255,255,255,.02); }
+html[data-theme="dark"] .jc.off{ background:repeating-linear-gradient(45deg,#232325,#232325 4px,#2B2B2E 4px,#2B2B2E 8px); }
+html[data-theme="dark"] .j-legend i{ border-color:rgba(255,255,255,.16); }
