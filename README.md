@@ -1,4 +1,5 @@
 # Learning Center Schedule
+**Live demo:** https://chaozzs.github.io/learning-center-schedule/
 
 A single-page web app for running the weekly timetable of a small after-school learning center: drag-and-drop schedule, conflict checks for rooms and teachers, an attendance register and a student database with subscriptions and payments.
 
